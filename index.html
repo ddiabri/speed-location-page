@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Share Your Location - Speed Delivery</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            text-align: center;
+        }
+
+        .logo {
+            font-size: 48px;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            color: #1a1a1a;
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+
+        .info-box {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+
+        .info-label {
+            color: #666;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .info-value {
+            color: #1a1a1a;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .share-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 18px 40px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-bottom: 15px;
+        }
+
+        .share-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .share-button:active {
+            transform: translateY(0);
+        }
+
+        .share-button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .status {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .status.loading {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .privacy-note {
+            margin-top: 20px;
+            padding: 15px;
+            background: #e7f3ff;
+            border-radius: 8px;
+            font-size: 12px;
+            color: #004085;
+            text-align: left;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        #manualInputContainer {
+            margin-top: 20px;
+        }
+
+        #manualInputContainer input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+
+        #manualSubmit {
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 12px;
+            width: 100%;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .help-box {
+            background: #e7f3ff;
+            border-radius: 8px;
+            padding: 12px;
+            margin-top: 12px;
+        }
+
+        .help-box p {
+            text-align: left;
+            color: #004085;
+            font-size: 12px;
+            margin: 0 0 8px 0;
+            font-weight: bold;
+        }
+
+        .help-box ol {
+            text-align: left;
+            color: #004085;
+            font-size: 12px;
+            margin: 0;
+            padding-left: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo">📦</div>
+        <h1>Share Your Location</h1>
+        <p class="subtitle">Speed Delivery needs your delivery location</p>
+
+        <div class="info-box" id="infoBox">
+            <div class="info-label">Loading...</div>
+        </div>
+
+        <button class="share-button" id="shareButton" disabled>
+            <span id="buttonText">Loading...</span>
+        </button>
+
+        <div id="manualInputContainer" style="display: none;">
+            <p style="text-align: center; color: #666; font-size: 14px; margin-bottom: 12px;">
+                📍 Enter your coordinates manually:
+            </p>
+            <input type="number" id="manualLat" placeholder="Latitude (e.g., 12.345678)" step="any">
+            <input type="number" id="manualLng" placeholder="Longitude (e.g., -1.234567)" step="any">
+            <button id="manualSubmit">Submit Location</button>
+            <div class="help-box">
+                <p>How to get your coordinates:</p>
+                <ol>
+                    <li>Open Google Maps on your phone or computer</li>
+                    <li>Long-press on your location on the map</li>
+                    <li>Your coordinates will appear at the top</li>
+                    <li>Copy and paste them here</li>
+                </ol>
+            </div>
+        </div>
+
+        <div class="privacy-note">
+            🔒 Your location will only be shared with <strong id="senderName">the sender</strong> for delivery purposes. This link can only be used once and expires in 24 hours.
+        </div>
+
+        <div id="status"></div>
+    </div>
+
+    <script>
+        // Configuration - Update this with your backend URL
+        const API_URL = 'https://192.168.2.32:3000/api';
+
+        // Get token from URL parameter
+        const urlParams = new URLSearchParams(window.location.search);
+        const token = urlParams.get('token');
+
+        let tokenInfo = null;
+
+        // Check if token exists
+        if (!token) {
+            showStatus('Invalid link: No token provided', 'error');
+            document.getElementById('shareButton').disabled = true;
+            document.getElementById('buttonText').textContent = 'Invalid Link';
+        } else {
+            loadTokenInfo();
+        }
+
+        // Load token info
+        async function loadTokenInfo() {
+            try {
+                const response = await fetch(`${API_URL}/location/public/${token}`);
+                const data = await response.json();
+
+                if (!response.ok) {
+                    showStatus(data.error || 'This link is no longer valid', 'error');
+                    document.getElementById('shareButton').disabled = true;
+                    document.getElementById('buttonText').textContent = 'Link Invalid';
+                    return;
+                }
+
+                tokenInfo = data.data;
+                document.getElementById('senderName').textContent = tokenInfo.customerName;
+
+                const infoBox = document.getElementById('infoBox');
+                infoBox.innerHTML = `
+                    <div class="info-label">Delivery for</div>
+                    <div class="info-value">${tokenInfo.customerName}</div>
+                    ${tokenInfo.receiverName ? `
+                        <div class="info-label" style="margin-top: 15px;">To</div>
+                        <div class="info-value">${tokenInfo.receiverName}</div>
+                    ` : ''}
+                `;
+
+                document.getElementById('shareButton').disabled = false;
+                document.getElementById('buttonText').textContent = `📍 Share My Location with ${tokenInfo.customerName}`;
+
+            } catch (error) {
+                console.error('Load token error:', error);
+                showStatus('Failed to load information. Please check your internet connection and try again.', 'error');
+                document.getElementById('shareButton').disabled = true;
+            }
+        }
+
+        // Get location and share
+        async function shareLocation() {
+            const button = document.getElementById('shareButton');
+            const buttonText = document.getElementById('buttonText');
+
+            button.disabled = true;
+            buttonText.innerHTML = '<span class="spinner"></span>Getting location...';
+
+            if (!navigator.geolocation) {
+                showStatus('Geolocation is not supported by your browser', 'error');
+                button.disabled = false;
+                buttonText.textContent = 'Try Again';
+                showManualInput();
+                return;
+            }
+
+            // Check if we're on a secure context (HTTPS or localhost)
+            if (!window.isSecureContext && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+                showStatus('⚠️ Geolocation requires HTTPS. Please use the manual input below to enter your location.', 'error');
+                button.disabled = false;
+                buttonText.textContent = 'Try Again';
+                showManualInput();
+                return;
+            }
+
+            // Set timeout for geolocation request
+            const geoOptions = {
+                enableHighAccuracy: true,
+                timeout: 15000, // 15 second timeout
+                maximumAge: 0   // Don't use cached position
+            };
+
+            navigator.geolocation.getCurrentPosition(
+                async (position) => {
+                    try {
+                        buttonText.innerHTML = '<span class="spinner"></span>Sharing location...';
+
+                        const { latitude, longitude } = position.coords;
+
+                        // Submit location
+                        const response = await fetch(`${API_URL}/location/public/${token}`, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                            },
+                            body: JSON.stringify({
+                                latitude,
+                                longitude,
+                            }),
+                        });
+
+                        const data = await response.json();
+
+                        if (!response.ok) {
+                            throw new Error(data.error || 'Failed to share location');
+                        }
+
+                        showStatus('✅ Location shared successfully! You can close this page.', 'success');
+                        buttonText.textContent = '✓ Location Shared';
+
+                    } catch (error) {
+                        console.error('Share location error:', error);
+                        showStatus('Failed to share location: ' + error.message, 'error');
+                        button.disabled = false;
+                        buttonText.textContent = 'Try Again';
+                        showManualInput();
+                    }
+                },
+                (error) => {
+                    console.error('Geolocation error:', error);
+                    let message = 'Failed to get your location. ';
+
+                    switch(error.code) {
+                        case error.PERMISSION_DENIED:
+                            message += 'Please allow location access and try again.';
+                            break;
+                        case error.POSITION_UNAVAILABLE:
+                            message += 'Location information is unavailable.';
+                            break;
+                        case error.TIMEOUT:
+                            message += 'Location request timed out.';
+                            break;
+                        default:
+                            message += 'An unknown error occurred.';
+                    }
+
+                    showStatus(message, 'error');
+                    button.disabled = false;
+                    buttonText.textContent = 'Try Again';
+
+                    // Show manual input option
+                    showManualInput();
+                },
+                geoOptions
+            );
+        }
+
+        function showStatus(message, type) {
+            const status = document.getElementById('status');
+            status.textContent = message;
+            status.className = 'status ' + type;
+        }
+
+        // Manual submit handler
+        async function submitManualLocation() {
+            const lat = parseFloat(document.getElementById('manualLat').value);
+            const lng = parseFloat(document.getElementById('manualLng').value);
+
+            if (!lat || !lng) {
+                showStatus('Please enter valid latitude and longitude', 'error');
+                return;
+            }
+
+            if (lat < -90 || lat > 90 || lng < -180 || lng > 180) {
+                showStatus('Invalid coordinates. Latitude: -90 to 90, Longitude: -180 to 180', 'error');
+                return;
+            }
+
+            try {
+                showStatus('Submitting location...', 'loading');
+
+                // Submit location
+                const response = await fetch(`${API_URL}/location/public/${token}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        latitude: lat,
+                        longitude: lng,
+                    }),
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || 'Failed to share location');
+                }
+
+                showStatus('✅ Location shared successfully! You can close this page.', 'success');
+                document.getElementById('manualInputContainer').style.display = 'none';
+                document.getElementById('shareButton').style.display = 'none';
+
+            } catch (error) {
+                console.error('Submit location error:', error);
+                showStatus('Failed to share location: ' + error.message, 'error');
+            }
+        }
+
+        // Show manual input option
+        function showManualInput() {
+            document.getElementById('manualInputContainer').style.display = 'block';
+        }
+
+        // Event listeners
+        document.getElementById('shareButton').addEventListener('click', shareLocation);
+        document.getElementById('manualSubmit').addEventListener('click', submitManualLocation);
+    </script>
+</body>
+</html>
